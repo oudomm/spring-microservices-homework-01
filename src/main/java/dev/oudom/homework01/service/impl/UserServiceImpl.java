@@ -2,12 +2,18 @@ package dev.oudom.homework01.service.impl;
 
 import dev.oudom.homework01.domain.User;
 import dev.oudom.homework01.dto.CreateUserRequest;
+import dev.oudom.homework01.dto.FilterDto;
 import dev.oudom.homework01.dto.UpdateUserRequest;
 import dev.oudom.homework01.dto.UserResponse;
+import dev.oudom.homework01.filter.FilteringFactory;
 import dev.oudom.homework01.mapper.UserMapper;
 import dev.oudom.homework01.repository.UserRepository;
 import dev.oudom.homework01.service.UserService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
@@ -20,6 +26,20 @@ public class UserServiceImpl implements UserService {
 
     private final UserRepository userRepository;
     private final UserMapper userMapper;
+
+    @Override
+    public Page<UserResponse> filterUsers(FilterDto filter, int page, int size) {
+
+        Sort sortByName = Sort.by(Sort.Direction.ASC, "name");
+        Pageable pageable = PageRequest.of(page, size, sortByName);
+
+        Page<User> filteredUsers = userRepository.findAllWithFilter(
+                User.class,
+                FilteringFactory.parseFromParams(filter.filter(), User.class),
+                pageable);
+
+        return filteredUsers.map(userMapper::fromUser);
+    }
 
     @Override
     public UserResponse createNew(CreateUserRequest createUserRequest) {

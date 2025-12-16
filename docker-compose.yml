@@ -3,7 +3,7 @@ services:
     image: "mongodb/mongodb-community-server:latest"
     container_name: "mongodb-latest"
     ports:
-      - "27169:27017"
+      - "27168:27017"
     environment:
       - MONGO_INITDB_ROOT_USERNAME=istad
       - MONGO_INITDB_ROOT_PASSWORD=qwerqwer
